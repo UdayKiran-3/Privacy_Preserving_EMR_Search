@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Doctor Dashboard - Healthcare EMR</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 100%);
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="%23ffffff" fill-opacity="0.3" d="M0,96L48,112C96,128,192,160,288,186.7C384,213,480,235,576,213.3C672,192,768,128,864,128C960,128,1056,192,1152,197.3C1248,203,1344,149,1392,122.7L1440,96L1440,0L1392,0C1344,0,1248,0,1152,0C1056,0,960,0,864,0C768,0,672,0,576,0C480,0,384,0,288,0C192,0,96,0,48,0L0,0Z"></path></svg>') no-repeat top;
+            background-size: cover;
+            pointer-events: none;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #00838f 0%, #006064 100%);
+            padding: 1.2rem 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            font-size: 1.4rem;
+            font-weight: 600;
+        }
+
+        .navbar-brand i {
+            font-size: 1.8rem;
+        }
+
+        .logout-btn {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            padding: 0.6rem 1.3rem;
+            border-radius: 20px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .logout-btn:hover {
+            background: white;
+            color: #00838f;
+            transform: translateY(-2px);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 2rem auto;
+            padding: 0 20px;
+            position: relative;
+            z-index: 5;
+        }
+
+        .page-header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .page-header h1 {
+            font-size: 2.5rem;
+            color: #00838f;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .page-header p {
+            color: #546e7a;
+            font-size: 1.1rem;
+            margin-top: 0.5rem;
+        }
+
+        .section {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .section:hover {
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e0f7fa;
+        }
+
+        .section-icon {
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #00838f 0%, #006064 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.3rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            color: #2d3748;
+            font-weight: 600;
+        }
+
+        .patients-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .patient-card {
+            background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
+            border: 2px solid #bae6fd;
+            border-radius: 15px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .patient-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 131, 143, 0.2);
+            border-color: #00838f;
+        }
+
+        .patient-info {
+            margin-bottom: 1rem;
+        }
+
+        .patient-info-row {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            margin-bottom: 0.8rem;
+        }
+
+        .patient-info-row i {
+            color: #00838f;
+            margin-top: 3px;
+            font-size: 1.1rem;
+        }
+
+        .patient-info-row strong {
+            color: #2d3748;
+            min-width: 80px;
+        }
+
+        .patient-info-row span {
+            color: #4a5568;
+            flex: 1;
+        }
+
+        .prescription-form textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 0.9rem;
+            border: 2px solid #bae6fd;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 0.95rem;
+            resize: vertical;
+            transition: all 0.3s ease;
+            margin-bottom: 1rem;
+        }
+
+        .prescription-form textarea:focus {
+            outline: none;
+            border-color: #00838f;
+            box-shadow: 0 0 0 3px rgba(0, 131, 143, 0.1);
+        }
+
+        .btn {
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Poppins', sans-serif;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #00838f 0%, #006064 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 131, 143, 0.3);
+        }
+
+        .search-container {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 1rem 1.2rem;
+            border: 2px solid #bae6fd;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #00838f;
+            box-shadow: 0 0 0 3px rgba(0, 131, 143, 0.1);
+        }
+
+        .btn-search {
+            padding: 1rem 2rem;
+            background: linear-gradient(135deg, #00838f 0%, #006064 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-search:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 131, 143, 0.3);
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+            border-left: 5px solid #22c55e;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateX(5px);
+            box-shadow: 0 8px 25px rgba(34, 197, 94, 0.2);
+        }
+
+        .result-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 0.8rem;
+        }
+
+        .result-row i {
+            color: #22c55e;
+            margin-top: 3px;
+        }
+
+        .result-row strong {
+            color: #2d3748;
+            min-width: 120px;
+        }
+
+        .result-row span {
+            color: #4a5568;
+            flex: 1;
+        }
+
+        .score-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #22c55e 0%, #16a34a 100%);
+            color: white;
+            padding: 0.4rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .no-result {
+            text-align: center;
+            padding: 2rem;
+            color: #ef4444;
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .no-result i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 2rem;
+            color: #94a3b8;
+        }
+
+        .empty-state i {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .patients-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .search-container {
+                flex-direction: column;
+            }
+
+            .page-header h1 {
+                font-size: 2rem;
+            }
+
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <i class="fas fa-user-md"></i>
+            <span>Doctor Dashboard</span>
+        </div>
+        <a href="/" class="logout-btn">
+            <i class="fas fa-sign-out-alt"></i>
+            Logout
+        </a>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1>
+                <i class="fas fa-stethoscope"></i>
+                Welcome, Doctor
+            </h1>
+            <p>Manage your patients and medical records securely</p>
+        </div>
+
+        <!-- Assigned Patients Section -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <h2 class="section-title">Assigned Patients</h2>
+            </div>
+
+            {% if patients %}
+            <div class="patients-grid">
+                {% for p in patients %}
+                <div class="patient-card">
+                    <div class="patient-info">
+                        <div class="patient-info-row">
+                            <i class="fas fa-user"></i>
+                            <strong>Name:</strong>
+                            <span>{{ p.name }}</span>
+                        </div>
+                        <div class="patient-info-row">
+                            <i class="fas fa-notes-medical"></i>
+                            <strong>Problem:</strong>
+                            <span>{{ p.problem }}</span>
+                        </div>
+                    </div>
+
+                    <form method="post" action="/save_emr/" class="prescription-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="patient_id" value="{{ p.id }}">
+                        <textarea name="data" placeholder="Write prescription, diagnosis, and treatment plan..." required></textarea>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i>
+                            Save EMR
+                        </button>
+                    </form>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-inbox"></i>
+                <p>No assigned patients at the moment</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Search Section -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">
+                    <i class="fas fa-search"></i>
+                </div>
+                <h2 class="section-title">Search Medical Records</h2>
+            </div>
+
+            <form method="post" action="/search/">
+                {% csrf_token %}
+                <div class="search-container">
+                    <input type="text" name="query" class="search-input" placeholder="Enter keyword (e.g., diabetes, hypertension, fever)" required>
+                    <button type="submit" class="btn-search">
+                        <i class="fas fa-search"></i>
+                        Search
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Search Results Section -->
+        <div class="section">
+            <div class="section-header">
+                <div class="section-icon">
+                    <i class="fas fa-file-medical"></i>
+                </div>
+                <h2 class="section-title">Search Results</h2>
+            </div>
+
+            {% if results %}
+                {% for r in results %}
+                <div class="result-card">
+                    <div class="result-row">
+                        <i class="fas fa-user-circle"></i>
+                        <strong>Patient:</strong>
+                        <span>{{ r.patient }}</span>
+                    </div>
+                    <div class="result-row">
+                        <i class="fas fa-heartbeat"></i>
+                        <strong>Problem:</strong>
+                        <span>{{ r.problem }}</span>
+                    </div>
+                    <div class="result-row">
+                        <i class="fas fa-prescription"></i>
+                        <strong>Prescription:</strong>
+                        <span>{{ r.data }}</span>
+                    </div>
+                    {% if r.score %}
+                    <div class="result-row">
+                        <i class="fas fa-chart-line"></i>
+                        <strong>Match Score:</strong>
+                        <span class="score-badge">{{ r.score }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            {% elif results is not None %}
+            <div class="no-result">
+                <i class="fas fa-exclamation-circle"></i>
+                No relevant medical records found for your search
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="fas fa-search-location"></i>
+                <p>Search results will appear here</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>
